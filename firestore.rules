@@ -1,0 +1,108 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        request.auth.token.email == 'sharmiltejani@gmail.com'
+      );
+    }
+
+    function isValidPassportUser(data, userId) {
+      return data.keys().hasAll(['uid', 'email', 'displayName', 'passportEdition', 'pinConfigured', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'displayName', 'passportEdition', 'pinConfigured', 'createdAt', 'updatedAt'])
+        && data.uid is string && data.uid == userId && isValidId(data.uid)
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 254
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120
+        && data.passportEdition is string && data.passportEdition == '2027'
+        && data.pinConfigured is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidRedemptionLog(data, userId, redemptionId) {
+      return data.keys().hasAll(['cardId', 'ownerUid', 'brand', 'amount', 'currency', 'redeemedAt'])
+        && data.keys().hasOnly(['cardId', 'ownerUid', 'brand', 'amount', 'currency', 'redeemedAt'])
+        && data.cardId is string && data.cardId == redemptionId && isValidId(data.cardId)
+        && data.ownerUid is string && data.ownerUid == userId && isValidId(data.ownerUid)
+        && data.brand is string && data.brand.size() >= 1 && data.brand.size() <= 80
+        && data.amount is number && data.amount > 0 && data.amount <= 1000000
+        && data.currency is string && data.currency.size() >= 3 && data.currency.size() <= 8
+        && data.redeemedAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidPassportUser(incoming(), userId)
+        && incoming().email == request.auth.token.email
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(userId)
+        && isValidPassportUser(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (isOwner(userId)
+            && incoming().email == existing().email
+            && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'pinConfigured', 'updatedAt']))
+          || isAdmin()
+        );
+
+      allow delete: if false;
+
+      match /redemptions/{redemptionId} {
+        allow get: if isValidId(userId) && isValidId(redemptionId) && (isOwner(userId) || isAdmin());
+        allow list: if isValidId(userId) && (
+          (isOwner(userId) && resource.data.ownerUid == request.auth.uid) ||
+          isAdmin()
+        );
+
+        allow create: if isValidId(userId)
+          && isValidId(redemptionId)
+          && isOwner(userId)
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && isValidRedemptionLog(incoming(), userId, redemptionId)
+          && incoming().redeemedAt == request.time;
+
+        // Redemption logs are immutable archival records
+        allow update: if false;
+        allow delete: if false;
+      }
+    }
+  }
+}

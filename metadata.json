@@ -1,0 +1,8 @@
+{
+  "name": "Rose X Reward Passport",
+  "description": "Interactive 3D physical leather-bound reward passport and encrypted gift card vault for Rose X (2027 Edition).",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

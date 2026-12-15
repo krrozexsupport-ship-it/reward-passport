@@ -1,0 +1,84 @@
+{
+  "entities": {
+    "PassportUser": {
+      "title": "PassportUser",
+      "description": "Passport holder profile mirrored to Firestore upon verified Google Sign-In.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 254
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "passportEdition": {
+          "type": "string",
+          "enum": ["2027"]
+        },
+        "pinConfigured": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "displayName", "passportEdition", "pinConfigured", "createdAt", "updatedAt"]
+    },
+    "RedemptionLog": {
+      "title": "RedemptionLog",
+      "description": "Non-secret redemption history entry mirrored to a user's subcollection (never stores raw or encrypted gift card codes).",
+      "type": "object",
+      "properties": {
+        "cardId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "brand": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "amount": {
+          "type": "number"
+        },
+        "currency": {
+          "type": "string",
+          "maxLength": 8
+        },
+        "redeemedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["cardId", "ownerUid", "brand", "amount", "currency", "redeemedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/PassportUser" },
+      "description": "Private passport holder profile keyed by Firebase Auth UID."
+    },
+    "/users/{userId}/redemptions/{redemptionId}": {
+      "schema": { "$ref": "#/entities/RedemptionLog" },
+      "description": "Chronological non-secret redemption audit log owned by the passport holder."
+    }
+  }
+}

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Rose X Reward Passport</title>
+    <link rel="icon" type="image/png" href="/assets/aistudio/image_3e505775.png" />
+    <link rel="shortcut icon" type="image/png" href="/assets/aistudio/image_3e505775.png" />
+    <link rel="apple-touch-icon" href="/assets/aistudio/image_3e505775.png" />
+    <meta name="description" content="Interactive 3D physical leather-bound reward passport and encrypted gift card vault for Rose X (2027 Edition)." />
+    <meta property="og:title" content="Rose X Reward Passport" />
+    <meta property="og:description" content="Interactive 3D physical leather-bound reward passport and encrypted gift card vault for Rose X (2027 Edition)." />
+    <meta property="og:image" content="/assets/aistudio/image_3e505775.png" />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=Permanent+Marker&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      window.addEventListener(
+        'error',
+        function (event) {
+          if (
+            event &&
+            typeof event.filename === 'string' &&
+            event.filename.indexOf('chrome-extension://') === 0 &&
+            typeof event.message === 'string' &&
+            event.message.indexOf('Cannot set property fetch') !== -1
+          ) {
+            event.preventDefault();
+            event.stopImmediatePropagation();
+          }
+        },
+        true
+      );
+    </script>
+  </head>
+  <body class="bg-[#266341] text-[#1c1b18] antialiased selection:bg-[#22357a] selection:text-white">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
